@@ -135,10 +135,10 @@ function showProducts() {
     var rows = [];
     for (var i = 0; i < products.length; i++) {
         var p = products[i];
-        rows.push([p.productId, esc(p.name), p.category, p.itemCondition, esc(p.brand), esc(p.vehicleType),
+        rows.push([esc(p.name), p.category, p.itemCondition, esc(p.brand), esc(p.vehicleType),
             esc(p.size), money(p.unitCost), money(p.resalePrice), p.qtyInStock]);
     }
-    drawTable('tbl-products', ['ID', 'Name', 'Category', 'Cond', 'Brand', 'Vehicle', 'Size', 'Cost', 'Price', 'In stock'], rows);
+    drawTable('tbl-products', ['Name', 'Category', 'Cond', 'Brand', 'Vehicle', 'Size', 'Cost', 'Price', 'In stock'], rows);
 }
 
 async function addProduct(event) {
@@ -169,9 +169,9 @@ function showSuppliers() {
     var rows = [];
     for (var i = 0; i < suppliers.length; i++) {
         var s = suppliers[i];
-        rows.push([s.supplierId, esc(s.name), s.country, esc(s.phone), esc(s.email)]);
+        rows.push([esc(s.name), s.country, esc(s.phone), esc(s.email)]);
     }
-    drawTable('tbl-suppliers', ['ID', 'Name', 'Country', 'Phone', 'Email'], rows);
+    drawTable('tbl-suppliers', ['Name', 'Country', 'Phone', 'Email'], rows);
 }
 
 async function addSupplier(event) {
@@ -204,10 +204,10 @@ async function showBatches() {
     var rows = [];
     for (var i = 0; i < batches.length; i++) {
         var b = batches[i];
-        rows.push([b.batchId, b.arrivalDate, esc(nameOf(suppliers, 'supplierId', b.supplierId)), esc(b.notes),
+        rows.push([b.arrivalDate, esc(nameOf(suppliers, 'supplierId', b.supplierId)), esc(b.notes),
             '<button class="btn btn-sm btn-outline-secondary" onclick="viewBatchItems(' + b.batchId + ')">items</button>']);
     }
-    drawTable('tbl-batches', ['ID', 'Arrival date', 'Supplier', 'Notes', ''], rows);
+    drawTable('tbl-batches', ['Arrival date', 'Supplier', 'Notes', ''], rows);
     document.getElementById('tbl-batch-items').innerHTML = '';
 }
 
@@ -277,9 +277,9 @@ function showCustomers() {
     var rows = [];
     for (var i = 0; i < customers.length; i++) {
         var c = customers[i];
-        rows.push([c.customerId, esc(c.name), c.customerType, esc(c.phone), esc(c.address)]);
+        rows.push([esc(c.name), c.customerType, esc(c.phone), esc(c.address)]);
     }
-    drawTable('tbl-customers', ['ID', 'Name', 'Type', 'Phone', 'Address'], rows);
+    drawTable('tbl-customers', ['Name', 'Type', 'Phone', 'Address'], rows);
 }
 
 async function addCustomer(event) {
@@ -318,10 +318,10 @@ async function showSales() {
         if (balance > 0) {
             buttons += '<button class="btn btn-sm btn-outline-success" onclick="payBalance(' + s.saleId + ')">receive payment</button>';
         }
-        rows.push([s.saleId, s.saleDate, esc(nameOf(customers, 'customerId', s.customerId)), s.paymentType,
+        rows.push([s.saleDate, esc(nameOf(customers, 'customerId', s.customerId)), s.paymentType,
             money(s.totalAmount), money(s.amountPaid), money(balance), s.dueDate ? s.dueDate : '', buttons]);
     }
-    drawTable('tbl-sales', ['ID', 'Date', 'Customer', 'Type', 'Total', 'Paid', 'Balance', 'Due date', ''], rows);
+    drawTable('tbl-sales', ['Date', 'Customer', 'Type', 'Total', 'Paid', 'Balance', 'Due date', ''], rows);
     document.getElementById('tbl-sale-items').innerHTML = '';
 }
 
@@ -425,10 +425,10 @@ async function showJobs() {
         if (!j.isPaid) {
             buttons += '<button class="btn btn-sm btn-outline-success" onclick="jobPaid(' + j.jobId + ')">mark paid</button>';
         }
-        rows.push([j.jobId, j.jobDate, esc(nameOf(customers, 'customerId', j.customerId)), esc(j.vehicleReg),
+        rows.push([j.jobDate, esc(nameOf(customers, 'customerId', j.customerId)), esc(j.vehicleReg),
             esc(j.tireDetails), esc(j.problem), j.serviceType, money(j.charge), j.status, j.isPaid ? 'yes' : 'no', buttons]);
     }
-    drawTable('tbl-jobs', ['ID', 'Date', 'Customer', 'Plate', 'Tire', 'Problem', 'Service', 'Charge', 'Status', 'Paid', ''], rows);
+    drawTable('tbl-jobs', ['Date', 'Customer', 'Plate', 'Tire', 'Problem', 'Service', 'Charge', 'Status', 'Paid', ''], rows);
 }
 
 async function addJob(event) {
@@ -478,7 +478,14 @@ function drawReport(list) {
         document.getElementById('tbl-report').innerHTML = '<tr><td>no data</td></tr>';
         return;
     }
-    var keys = Object.keys(list[0]);
+    // hide the id columns in the report table
+    var allKeys = Object.keys(list[0]);
+    var keys = [];
+    for (var j = 0; j < allKeys.length; j++) {
+        if (allKeys[j] !== 'id' && !allKeys[j].endsWith('_id')) {
+            keys.push(allKeys[j]);
+        }
+    }
     var rows = [];
     for (var i = 0; i < list.length; i++) {
         var row = [];
